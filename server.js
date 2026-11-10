@@ -72,6 +72,42 @@ app.use(cookieParser());
 
 // Fichiers statiques
 // Sitemap genere dynamiquement depuis la base
+// Flux produits pour Google Merchant Center
+app.get("/google-feed.xml", async (req, res) => {
+  try {
+    const db = require("./src/config/db");
+    const base = "https://www.stejouve.fr";
+    const [produits] = await db.query("SELECT slug, nom, description, prix, stock, image FROM products WHERE is_active = 1 AND prix > 0");
+    const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const texte = s => String(s == null ? "" : s).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 4900);
+    const exclus = /briquet|chalumeau|gaz/i;
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>';
+    xml += '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>';
+    xml += "<title>Les Scellés Jouve</title><link>" + base + "</link><description>Catalogue</description>";
+    produits.forEach(p => {
+      if (exclus.test(p.slug) || !p.image) return;
+      const img = p.image.startsWith("http") ? p.image : base + p.image;
+      xml += "<item>" +
+        "<g:id>" + esc(p.slug) + "</g:id>" +
+        "<g:title>" + esc(p.nom) + "</g:title>" +
+        "<g:description>" + esc(texte(p.description) || p.nom) + "</g:description>" +
+        "<g:link>" + esc(base + "/produit.html?slug=" + p.slug) + "</g:link>" +
+        "<g:image_link>" + esc(img) + "</g:image_link>" +
+        "<g:price>" + Number(p.prix).toFixed(2) + " EUR</g:price>" +
+        "<g:availability>" + (p.stock > 0 ? "in_stock" : "out_of_stock") + "</g:availability>" +
+        "<g:condition>new</g:condition>" +
+        "<g:brand>Les Scellés Jouve</g:brand>" +
+        "<g:identifier_exists>no</g:identifier_exists>" +
+        "<g:shipping><g:country>FR</g:country><g:price>15.00 EUR</g:price></g:shipping>" +
+        "</item>";
+    });
+    xml += "</channel></rss>";
+    res.set("Content-Type", "application/xml; charset=utf-8").send(xml);
+  } catch (e) {
+    res.status(500).send("Erreur flux");
+  }
+});
+
 app.get("/sitemap.xml", async (req, res) => {
   try {
     const db = require("./src/config/db");
