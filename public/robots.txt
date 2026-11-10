@@ -5,4 +5,4 @@ Disallow: /uploads/
 Disallow: /checkout.html
 Disallow: /panier.html
 
-Sitemap: https://gilbert-production-a768.up.railway.app/sitemap.xml
+Sitemap: https://www.stejouve.fr/sitemap.xml
