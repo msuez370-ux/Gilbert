@@ -145,6 +145,74 @@ app.get("/uploads/:nom", async (req, res, next) => {
   }
 });
 
+// Fiche produit : le serveur écrit le titre, la description et les données produit
+// dans la page avant de l'envoyer, pour que Google voie une page différente par produit
+const fs = require("fs");
+const gabaritProduit = fs.readFileSync(path.join(__dirname, "public", "produit.html"), "utf8");
+app.get("/produit.html", async (req, res, next) => {
+  const slug = String(req.query.slug || "");
+  if (!slug) return next();
+  try {
+    const db = require("./src/config/db");
+    const [rows] = await db.query("SELECT slug, nom, description, prix, stock, image FROM products WHERE slug = ? AND is_active = 1", [slug]);
+    if (!rows.length) return next();
+    const p = rows[0];
+    const base = "https://www.stejouve.fr";
+    const url = base + "/produit.html?slug=" + encodeURIComponent(p.slug);
+    const img = p.image ? (p.image.startsWith("http") ? p.image : base + p.image) : base + "/img/produits/sceau-laiton-30mm.png";
+    const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const texte = String(p.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const desc = texte.length > 155 ? texte.slice(0, 152).replace(/\s\S*$/, "") + "…" : texte;
+    const donnees = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: p.nom,
+      image: [img],
+      description: texte,
+      sku: p.slug,
+      brand: { "@type": "Brand", name: "Les Scellés Jouve" },
+      offers: {
+        "@type": "Offer",
+        url: url,
+        priceCurrency: "EUR",
+        price: Number(p.prix).toFixed(2),
+        availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        itemCondition: "https://schema.org/NewCondition",
+        seller: { "@type": "Organization", name: "Les Scellés Jouve" },
+        shippingDetails: {
+          "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: "15.00", currency: "EUR" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" }
+        },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: "FR",
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 14,
+          returnMethod: "https://schema.org/ReturnByMail",
+          returnFees: "https://schema.org/ReturnFeesCustomerResponsibility"
+        }
+      }
+    };
+    const tete =
+      "<title>" + esc(p.nom) + " — Les Scellés Jouve</title>\n" +
+      '  <meta name="description" content="' + esc(desc) + '">\n' +
+      '  <link rel="canonical" href="' + esc(url) + '">\n' +
+      '  <meta property="og:type" content="product">\n' +
+      '  <meta property="og:title" content="' + esc(p.nom) + '">\n' +
+      '  <meta property="og:description" content="' + esc(desc) + '">\n' +
+      '  <meta property="og:image" content="' + esc(img) + '">\n' +
+      '  <meta property="og:url" content="' + esc(url) + '">\n' +
+      '  <script type="application/ld+json">' + JSON.stringify(donnees).replace(/</g, "\\u003c") + "</script>";
+    const page = gabaritProduit
+      .replace(/<meta name="description"[^>]*>\s*/, "")
+      .replace(/<title>[^<]*<\/title>/, tete);
+    res.set("Content-Type", "text/html; charset=utf-8").send(page);
+  } catch (e) {
+    return next();
+  }
+});
+
 // Photos produits : lisibles depuis d'autres sites (Google Business, Merchant), elles sont déjà publiques
 app.use("/img/produits", (req, res, next) => { res.set("Access-Control-Allow-Origin", "*"); next(); });
 app.use(express.static(path.join(__dirname, "public")));
