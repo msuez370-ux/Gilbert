@@ -80,7 +80,9 @@ app.get("/google-feed.xml", async (req, res) => {
     const [produits] = await db.query("SELECT slug, nom, description, prix, stock, image FROM products WHERE is_active = 1 AND prix > 0");
     const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const texte = s => String(s == null ? "" : s).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 4900);
-    const exclus = /briquet|chalumeau|gaz/i;
+    // Exclus de Shopping : briquets et gaz (classes "tabac" par Google),
+    // le pack qui en contient, et les sceaux Marianne (symbole officiel)
+    const exclus = /briquet|chalumeau|gaz|marianne|pack-scelles-flash-complet/i;
     let xml = '<?xml version="1.0" encoding="UTF-8"?>';
     xml += '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>';
     xml += "<title>Les Scellés Jouve</title><link>" + base + "</link><description>Catalogue</description>";
@@ -113,7 +115,7 @@ app.get("/sitemap.xml", async (req, res) => {
     const db = require("./src/config/db");
     const base = process.env.SITE_URL || (req.protocol + "://" + req.get("host"));
     const [produits] = await db.query("SELECT slug FROM products WHERE is_active = 1");
-    const statiques = ["", "configurateur.html", "contact.html", "cgv.html", "mentions-legales.html"];
+    const statiques = ["", "configurateur.html", "guide-cachet-scelles.html", "livraison-retours.html", "contact.html", "cgv.html", "mentions-legales.html"];
     let xml = '<?xml version="1.0" encoding="UTF-8"?>';
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
     statiques.forEach(p => {
