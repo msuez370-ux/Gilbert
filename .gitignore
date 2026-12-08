@@ -11,3 +11,6 @@ public/uploads/*
 *.backup
 *.backup[0-9]
 structure.txt
+
+# PDF de test generes localement
+*-test.pdf
