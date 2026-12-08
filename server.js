@@ -145,6 +145,8 @@ app.get("/uploads/:nom", async (req, res, next) => {
   }
 });
 
+// Photos produits : lisibles depuis d'autres sites (Google Business, Merchant), elles sont déjà publiques
+app.use("/img/produits", (req, res, next) => { res.set("Access-Control-Allow-Origin", "*"); next(); });
 app.use(express.static(path.join(__dirname, "public")));
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
