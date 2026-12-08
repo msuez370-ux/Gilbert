@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cachets cire et sceaux laiton pour huissiers, notaires et mairies — Les Scellés Jouve</title>
-  <meta name="description" content="Spécialiste des produits de scellés pour huissiers, notaires, pompes funèbres et mairies. Cachets laiton personnalisables, scellés flash, briquets professionnels.">
+  <meta name="description" content="Cachets en laiton gravés à votre logo ou votre texte, cachets funéraires, Scellés Flash et cire à cacheter pour commissaires de justice, notaires, mairies et pompes funèbres. BAT avant gravure, livraison partout en France.">
   <link rel="canonical" href="https://www.stejouve.fr/">
   <link rel="stylesheet" href="/css/style.css">
   <script type="application/ld+json">
@@ -68,6 +68,25 @@
   </div>
 </section>
 
+<section class="section seo-texte" style="max-width:900px;margin:0 auto;line-height:1.7">
+  <h2 class="section-title">Cachets et scellés pour les professionnels</h2>
+
+  <h3>Cachet en laiton personnalisé pour scellés</h3>
+  <p>Nous gravons des cachets en laiton massif, en Ø 25 mm ou Ø 30 mm, avec manche en bois : votre texte, vos initiales ou votre logo. Chaque gravure part d'un bon à tirer (BAT) que vous validez avant fabrication. Voir le <a href="/produit.html?slug=sceau-laiton-30mm">cachet laiton Ø 30 mm</a>, le <a href="/produit.html?slug=sceau-laiton-25mm">cachet laiton Ø 25 mm</a> ou <a href="/configurateur.html">configurer votre cachet en ligne</a>.</p>
+
+  <h3>Cachet funéraire pour la fermeture des cercueils</h3>
+  <p>La réglementation funéraire (article R. 2213-45 du Code général des collectivités territoriales) prévoit que le cercueil est scellé par deux cachets de cire, en tête et en pied. Nos cachets funéraires sont gravés au logo de votre entreprise de pompes funèbres : <a href="/produit.html?slug=sceau-funeraire-30mm">cachet funéraire Ø 30 mm</a> et <a href="/produit.html?slug=sceau-funeraire-25mm">cachet funéraire Ø 25 mm</a>.</p>
+
+  <h3>Scellés Flash et cire à cacheter</h3>
+  <p>Les <a href="/produit.html?slug=scelles-flash-tube">Scellés Flash</a> sont des pastilles de cire adhésives : on colle la pastille, on la chauffe 10 secondes au mini-chalumeau, puis on presse le cachet. Pas de cire qui coule, pose possible à l'horizontale comme à la verticale. Pour la méthode traditionnelle, nous proposons la <a href="/produit.html?slug=batons-cire-cacheter">cire à cacheter en bâtons</a>.</p>
+
+  <h3>Mallettes d'intervention</h3>
+  <p>Pour équiper une équipe sur le terrain, les mallettes réunissent un cachet gravé, un tube de Scellés Flash et de quoi chauffer la cire : <a href="/produit.html?slug=malette-intervention-lux">mallette LUX</a> et <a href="/produit.html?slug=malette-intervention-eco">mallette ECO</a>.</p>
+
+  <h3>Pour qui ?</h3>
+  <p>Commissaires de justice (anciennement huissiers), notaires, mairies, services de police et de gendarmerie, opérateurs funéraires. Commande en ligne, paiement par carte ou sur mandat administratif, livraison en Colissimo suivi partout en France. Tout savoir dans notre <a href="/guide-cachet-scelles.html">guide pour choisir son cachet</a>.</p>
+</section>
+
 <footer>
   <p>Sté Jouve — 47 rue Vivienne, 75002 Paris — 06 77 76 06 69 — societejouve13@gmail.com</p>
   <p>© 2026 Les Scellés Jouve — <a href="/livraison-retours.html">Livraison et retours</a> — <a href="/guide-cachet-scelles.html">Guide du cachet</a> — <a href="/contact.html">Contact</a> — <a href="/cgv.html">CGV</a> — <a href="/mentions-legales.html">Mentions légales</a></p>
@@ -84,17 +103,14 @@ async function loadProducts() {
     grid.innerHTML = products.map(p => `
       <div class="card" style="position:relative">
         ${p.is_personnalisable ? '<span class="badge-perso" style="position:absolute;top:10px;left:10px;z-index:2">Personnalisable</span>' : ''}
-        <img src="${p.image || '/img/placeholder.png'}" alt="${p.nom}" onerror="this.onerror=null;this.src='/img/placeholder.png'" style="cursor:pointer" onclick="window.location='/produit.html?slug=${p.slug}'">
+        <a href="/produit.html?slug=${p.slug}"><img src="${p.image || '/img/placeholder.png'}" alt="${p.nom}" loading="lazy" onerror="this.onerror=null;this.src='/img/placeholder.png'"></a>
         <div class="card-body">
-          <h3 style="cursor:pointer" onclick="window.location='/produit.html?slug=${p.slug}'">${p.nom}</h3>
+          <h3><a href="/produit.html?slug=${p.slug}" style="color:inherit;text-decoration:none">${p.nom}</a></h3>
           <p>${(p.description || '').substring(0, 100)}...</p>
         </div>
         <div class="card-footer">
           <span class="prix">${Number(p.prix) > 0 ? Number(p.prix).toFixed(2) + ' €' : 'Sur devis'}</span>
-          <button class="btn btn-or" style="padding:.4rem 1rem;font-size:.85rem"
-            onclick="window.location='/produit.html?slug=${p.slug}'">
-            Voir
-          </button>
+          <a class="btn btn-or" style="padding:.4rem 1rem;font-size:.85rem" href="/produit.html?slug=${p.slug}">Voir</a>
         </div>
       </div>
     `).join('');
