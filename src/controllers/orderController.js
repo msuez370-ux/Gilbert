@@ -54,7 +54,7 @@ exports.create = async (req, res) => {
         if (typeof item.custom !== "object") throw new Error("Cachet invalide");
         const d25 = String(item.custom.diametre) === "25";
         item.custom.diametre = d25 ? "25" : "30";
-        const prixCachet = d25 ? 80 : 90;
+        const prixCachet = d25 ? 75 : 90;
         item.prix_unitaire = prixCachet;
         item.nom_produit = "Cachet laiton personnalisé Ø " + item.custom.diametre + " mm";
         sousTotal += prixCachet * q;

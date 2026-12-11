@@ -28,7 +28,7 @@ router.post('/stripe/intent', async (req, res) => {
       if (item.custom) {
         // Cachet personnalise : prix fixe selon le diametre, jamais envoye par le client
         const diametre = String(item.diametre) === '25' ? '25' : '30';
-        const prixCachet = diametre === '30' ? 90 : 80;
+        const prixCachet = diametre === '30' ? 90 : 75;
         sousTotal += prixCachet * quantite;
       } else {
         const id = parseInt(item.product_id, 10);

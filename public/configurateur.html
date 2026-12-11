@@ -37,7 +37,7 @@
         <div class="radio-group">
           <label>
             <input type="radio" name="diametre" id="diametre" value="25" onchange="document.getElementById('diametre').value='25'">
-            <span>Ø 25 mm — 80,00 €</span>
+            <span>Ø 25 mm — 75,00 €</span>
           </label>
           <label>
             <input type="radio" name="diametre" id="diam30" value="30" checked onchange="document.getElementById('diametre').value='30'">
@@ -114,7 +114,7 @@
 
 async function submitConfig() {
   const diam = document.querySelector('input[name="diametre"]:checked').value;
-  const prix = diam === '30' ? 90 : 80;
+  const prix = diam === '30' ? 90 : 75;
   const texteHaut = document.getElementById('texteHaut').value.trim();
   const texteBas = document.getElementById('texteBas').value.trim();
   const quantite = parseInt(document.getElementById('quantite').value) || 1;
