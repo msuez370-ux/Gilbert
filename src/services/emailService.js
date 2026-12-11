@@ -12,7 +12,9 @@ const EXPEDITEUR = process.env.MAIL_FROM || "Les Scelles Jouve <contact@stejouve
 
 // Envoie via Resend si une cle API est presente, sinon via SMTP.
 // Railway bloque les ports SMTP : en production, Resend est indispensable.
-async function envoyer({ to, subject, html, replyTo, pieceJointe }) {
+async function envoyer({ to, subject, html, replyTo, pieceJointe, piecesJointes }) {
+  // Une seule piece jointe (ancien usage) ou plusieurs (commande administrative)
+  const pj = piecesJointes && piecesJointes.length ? piecesJointes : (pieceJointe ? [pieceJointe] : []);
   const destinataires = (Array.isArray(to) ? to : [to]).map(e => ({ email: e }));
 
   // Brevo en priorite : Railway bloque les ports SMTP sortants
@@ -30,7 +32,7 @@ async function envoyer({ to, subject, html, replyTo, pieceJointe }) {
         subject,
         htmlContent: html,
         replyTo: replyTo ? { email: replyTo } : undefined,
-        attachment: pieceJointe ? [{ name: pieceJointe.nom, content: pieceJointe.buffer.toString("base64") }] : undefined
+        attachment: pj.length ? pj.map(f => ({ name: f.nom, content: f.buffer.toString("base64") })) : undefined
       })
     });
     if (!r.ok) {
@@ -41,7 +43,7 @@ async function envoyer({ to, subject, html, replyTo, pieceJointe }) {
   }
 
   // Repli SMTP pour le developpement local
-  await transporter.sendMail({ from: EXPEDITEUR, to, subject, html, replyTo, attachments: pieceJointe ? [{ filename: pieceJointe.nom, content: pieceJointe.buffer }] : undefined });
+  await transporter.sendMail({ from: EXPEDITEUR, to, subject, html, replyTo, attachments: pj.length ? pj.map(f => ({ filename: f.nom, content: f.buffer })) : undefined });
 }
 
 exports.sendOrderConfirmation = async ({ reference, email, nom, items, total, facturePdf, factureNumero }) => {
@@ -126,5 +128,46 @@ exports.envoyerContact = async ({ nom, email, telephone, organisme, sujet, messa
       '<p><strong>Organisme :</strong> ' + (organisme || 'non renseigne') + '</p>' +
       '<p><strong>Sujet :</strong> ' + (sujet || 'non renseigne') + '</p>' +
       '<hr><p><strong>Message :</strong></p><p>' + String(message).replace(/\n/g, '<br>') + '</p>'
+  });
+};
+
+// Commande administrative : alerte a Gilbert (avec les pieces jointes) et accuse de reception au client
+exports.envoyerCommandeAdministrative = async (d, pieces) => {
+  const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const ligne = (label, v) => "<tr><td style=\"padding:4px 12px 4px 0;color:#666\">" + label + "</td><td style=\"padding:4px 0\"><strong>" + (esc(v) || "—") + "</strong></td></tr>";
+  const tableau =
+    "<table style=\"border-collapse:collapse;font-size:14px\">" +
+    ligne("Référence", d.reference) +
+    ligne("Type", d.type_demande) +
+    ligne("Organisme", d.organisme) +
+    ligne("SIRET", d.siret) +
+    ligne("Code service Chorus Pro", d.code_service) +
+    ligne("N° d'engagement", d.num_engagement) +
+    ligne("Contact", d.contact_nom) +
+    ligne("Téléphone", d.telephone) +
+    ligne("E-mail", d.email) +
+    ligne("Adresse de livraison", d.adresse_livraison) +
+    "</table>" +
+    "<p><strong>Articles et gravure :</strong></p><p style=\"white-space:pre-line\">" + esc(d.details) + "</p>";
+
+  await envoyer({
+    to: process.env.CONTACT_EMAIL || "contact@stejouve.fr",
+    replyTo: d.email,
+    subject: "Commande administrative " + d.reference + " — " + d.organisme,
+    html: "<h2>Nouvelle demande administrative</h2>" + tableau +
+      "<p>" + (pieces.length ? pieces.length + " pièce(s) jointe(s) à ce message." : "Aucune pièce jointe.") + "</p>",
+    piecesJointes: pieces
+  });
+
+  await envoyer({
+    to: d.email,
+    subject: "Votre demande " + d.reference + " — Les Scellés Jouve",
+    html: "<p>Bonjour,</p>" +
+      "<p>Nous avons bien reçu votre demande (" + esc(d.type_demande.toLowerCase()) + "). Elle porte la référence <strong>" + esc(d.reference) + "</strong>.</p>" +
+      "<p>Nous revenons vers vous sous 24 heures ouvrées avec le devis et, pour les cachets gravés, le bon à tirer à valider. Aucun paiement n'est demandé à cette étape : la facture sera déposée sur Chorus Pro après livraison.</p>" +
+      "<p><strong>Récapitulatif :</strong></p>" + tableau +
+      "<p>Pour toute question, répondez simplement à cet e-mail ou appelez le 06 77 76 06 69.</p>" +
+      "<p>Les Scellés Jouve<br>47 rue Vivienne, 75002 Paris</p>",
+    replyTo: process.env.CONTACT_EMAIL || undefined
   });
 };

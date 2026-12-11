@@ -115,7 +115,7 @@ app.get("/sitemap.xml", async (req, res) => {
     const db = require("./src/config/db");
     const base = process.env.SITE_URL || (req.protocol + "://" + req.get("host"));
     const [produits] = await db.query("SELECT slug FROM products WHERE is_active = 1");
-    const statiques = ["", "configurateur.html", "guide-cachet-scelles.html", "livraison-retours.html", "contact.html", "cgv.html", "mentions-legales.html"];
+    const statiques = ["", "configurateur.html", "commande-administrative.html", "guide-cachet-scelles.html", "livraison-retours.html", "contact.html", "cgv.html", "mentions-legales.html"];
     let xml = '<?xml version="1.0" encoding="UTF-8"?>';
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
     statiques.forEach(p => {
@@ -225,6 +225,7 @@ app.use('/api/orders', require('./src/routes/orders'));
 app.use('/api/payment', require('./src/routes/payment'));
 app.use('/api/contact', require('./src/routes/contact'));
 app.use('/api/configurateur', require('./src/routes/configurateur'));
+app.use('/api/commande-administrative', require('./src/routes/commandeAdministrative'));
 
 // Webhook Stripe (raw body)
 app.post('/webhook/stripe', express.raw({ type: 'application/json' }), (req, res) => {
@@ -289,6 +290,32 @@ async function initialiserTables() {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       UNIQUE KEY uniq_doc (order_id, type),
       INDEX idx_serie (type, annee, rang)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    await db.query(`CREATE TABLE IF NOT EXISTS demandes_admin (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      reference VARCHAR(30) NOT NULL UNIQUE,
+      type_demande VARCHAR(30) NOT NULL,
+      organisme VARCHAR(200) NOT NULL,
+      siret CHAR(14) NOT NULL,
+      code_service VARCHAR(100),
+      num_engagement VARCHAR(100),
+      contact_nom VARCHAR(150) NOT NULL,
+      telephone VARCHAR(30) NOT NULL,
+      email VARCHAR(200) NOT NULL,
+      adresse_livraison VARCHAR(500) NOT NULL,
+      details TEXT NOT NULL,
+      statut VARCHAR(20) NOT NULL DEFAULT 'nouvelle',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_date (created_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    await db.query(`CREATE TABLE IF NOT EXISTS demandes_admin_pieces (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      demande_id INT NOT NULL,
+      nom VARCHAR(150) NOT NULL,
+      type_mime VARCHAR(50) NOT NULL,
+      taille INT NOT NULL,
+      contenu MEDIUMBLOB NOT NULL,
+      INDEX idx_demande (demande_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     console.log("Tables techniques verifiees");
   } catch (e) {

@@ -35,6 +35,7 @@
     <a href="/admin/dashboard.html">Tableau de bord</a>
     <a href="/admin/produits.html">Produits</a>
     <a href="/admin/commandes.html">Commandes</a>
+    <a href="/admin/demandes.html">Demandes admin</a>
     <a href="/admin/journal.html">Journal</a>
     <a href="/">Voir le site</a>
     <a href="#" onclick="logout()">Déconnexion</a>
@@ -63,13 +64,15 @@
 </div>
 
 <script>
+const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 let evenements = [];
 let filtreActif = 'tous';
 
 const libelles = {
   login_reussi: 'Connexion',
   login_echec: 'Échec',
-  commande: 'Commande'
+  commande: 'Commande',
+  commande_admin: 'Cde admin'
 };
 
 async function charger() {
@@ -98,9 +101,9 @@ function afficher() {
     return '<tr>' +
       '<td data-label="Date">' + date + '</td>' +
       '<td data-label="Type"><span class="tag t-' + e.type + '">' + (libelles[e.type] || e.type) + '</span></td>' +
-      '<td data-label="Détail">' + (e.message || '—') + '</td>' +
-      '<td data-label="Email">' + (e.email || '—') + '</td>' +
-      '<td data-label="Référence">' + (e.reference || '—') + '</td>' +
+      '<td data-label="Détail">' + (esc(e.message) || '—') + '</td>' +
+      '<td data-label="Email">' + (esc(e.email) || '—') + '</td>' +
+      '<td data-label="Référence">' + (esc(e.reference) || '—') + '</td>' +
       '</tr>';
   }).join('');
 }

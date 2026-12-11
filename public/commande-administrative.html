@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commande administrative et Chorus Pro, sans carte bancaire — Les Scellés Jouve</title>
+  <meta name="description" content="Mairies, administrations, commissaires de justice, notaires : demandez un devis ou transmettez votre bon de commande. Facture déposée sur Chorus Pro, règlement par virement sous 30 jours.">
+  <link rel="canonical" href="https://www.stejouve.fr/commande-administrative.html">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .adm-wrap { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 320px; gap: 2.5rem; align-items: start; }
+    .adm-form { background: #fff; border: 1px solid #e1e4e9; border-radius: 8px; padding: 2rem; }
+    .etape { font-family: var(--police-titres, Georgia); color: var(--bleu); font-size: 1.05rem; margin: 1.6rem 0 .9rem; padding-bottom: .35rem; border-bottom: 1px solid #eee; }
+    .etape:first-of-type { margin-top: 0; }
+    .field { margin-bottom: 1.1rem; }
+    .field label { display: block; font-weight: 600; margin-bottom: .35rem; font-size: .88rem; color: var(--bleu); }
+    .field input, .field textarea { width: 100%; padding: .7rem 1rem; border: 1.5px solid #ddd; border-radius: 6px; font-size: .95rem; font-family: inherit; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--or); }
+    .field small { display: block; color: #888; font-size: .78rem; margin-top: .3rem; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .req { color: #c0392b; }
+    .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .choix label { border: 1.5px solid #ddd; border-radius: 8px; padding: .9rem 1rem; cursor: pointer; display: flex; gap: .7rem; align-items: flex-start; font-size: .9rem; }
+    .choix label:has(input:checked) { border-color: var(--or); background: rgba(201,162,75,.08); }
+    .choix strong { display: block; color: var(--bleu); }
+    .choix span span { color: #777; font-size: .8rem; }
+    .encart { background: var(--bleu); color: #fff; border-radius: 8px; padding: 1.6rem; font-size: .9rem; line-height: 1.6; }
+    .encart h3 { color: var(--or, #C9A24B); font-size: 1rem; margin-bottom: .9rem; }
+    .encart ol { padding-left: 1.1rem; margin-bottom: 1.2rem; }
+    .encart li { margin-bottom: .45rem; }
+    .encart .fourn { border-top: 1px solid rgba(255,255,255,.15); padding-top: 1rem; font-size: .82rem; color: rgba(255,255,255,.8); }
+    .encart .fourn div { margin-bottom: .25rem; }
+    .encart a { color: #fff; }
+    .msg { padding: .9rem 1.2rem; border-radius: 6px; margin-bottom: 1.2rem; font-size: .9rem; display: none; }
+    .msg-ok { background: #d4edda; color: #155724; }
+    .msg-err { background: #fdecea; color: #c0392b; }
+    .piege { position: absolute; left: -9999px; }
+    @media (max-width: 820px) { .adm-wrap, .choix, .field-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo"><img src="/img/logo-jouve.svg" alt="Les Scellés Jouve" style="height:44px;width:auto"></a>
+  <ul>
+    <li><a href="/#catalogue">Catalogue</a></li>
+    <li><a href="/configurateur.html">Configurateur</a></li>
+    <li><a href="/contact.html">Contact</a></li>
+  </ul>
+  <div class="cart-icon" onclick="window.location='/panier.html'">Panier <span id="cart-badge">0</span></div>
+</nav>
+
+<section class="section">
+  <h1 class="section-title">Commande administrative et Chorus Pro</h1>
+  <p style="text-align:center;color:#666;margin-bottom:2.5rem;max-width:680px;margin-left:auto;margin-right:auto">
+    Mairies, collectivités, services de l'État, commissaires de justice, notaires, opérateurs funéraires : commandez sans carte bancaire. Demandez un devis ou transmettez directement votre bon de commande.
+  </p>
+
+  <div class="adm-wrap">
+    <form class="adm-form" id="form-adm" novalidate>
+      <div class="msg msg-ok" id="msg-ok"></div>
+      <div class="msg msg-err" id="msg-err"></div>
+
+      <div class="etape">1. Votre demande</div>
+      <div class="choix">
+        <label><input type="radio" name="type_demande" value="devis" checked>
+          <span><strong>Demander un devis</strong><span>Pour validation par votre service ou votre comptable</span></span></label>
+        <label><input type="radio" name="type_demande" value="bon_commande">
+          <span><strong>Transmettre un bon de commande</strong><span>Commande ferme, facture déposée sur Chorus Pro</span></span></label>
+      </div>
+
+      <div class="etape">2. Votre organisme</div>
+      <div class="field-row">
+        <div class="field"><label for="organisme">Mairie, administration, étude ou société <span class="req">*</span></label>
+          <input type="text" id="organisme" name="organisme" maxlength="200" placeholder="Mairie de …, Étude de Maître …"></div>
+        <div class="field"><label for="siret">SIRET <span class="req">*</span></label>
+          <input type="text" id="siret" name="siret" inputmode="numeric" maxlength="17" placeholder="14 chiffres"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="code_service">Code service Chorus Pro</label>
+          <input type="text" id="code_service" name="code_service" maxlength="100"><small>Si votre organisme l'exige</small></div>
+        <div class="field"><label for="num_engagement">N° d'engagement ou de bon de commande</label>
+          <input type="text" id="num_engagement" name="num_engagement" maxlength="100"><small>Si déjà émis</small></div>
+      </div>
+
+      <div class="etape">3. Vos coordonnées</div>
+      <div class="field-row">
+        <div class="field"><label for="contact_nom">Nom et service <span class="req">*</span></label>
+          <input type="text" id="contact_nom" name="contact_nom" maxlength="150" placeholder="Mme Martin, police municipale"></div>
+        <div class="field"><label for="telephone">Téléphone <span class="req">*</span></label>
+          <input type="tel" id="telephone" name="telephone" maxlength="30"></div>
+      </div>
+      <div class="field"><label for="email">E-mail professionnel <span class="req">*</span></label>
+        <input type="email" id="email" name="email" maxlength="200"><small>Le devis, le bon à tirer et l'accusé de réception seront envoyés à cette adresse.</small></div>
+      <div class="field"><label for="adresse_livraison">Adresse de livraison <span class="req">*</span></label>
+        <textarea id="adresse_livraison" name="adresse_livraison" rows="2" maxlength="500"></textarea></div>
+
+      <div class="etape">4. Articles et gravure</div>
+      <div class="field"><label for="details">Produits, quantités et texte à graver <span class="req">*</span></label>
+        <textarea id="details" name="details" rows="5" maxlength="4000" placeholder="Ex. : 1 cachet laiton Ø 30 mm, texte « MAIRIE DE … »&#10;2 tubes de Scellés Flash"></textarea></div>
+      <div class="field"><label for="pieces">Pièces jointes</label>
+        <input type="file" id="pieces" name="pieces" accept=".pdf,.jpg,.jpeg,.png" multiple>
+        <small>Bon de commande signé, logo ou blason, justificatif pour les sceaux officiels. PDF, JPG ou PNG, 3 fichiers de 5 Mo maximum.</small></div>
+
+      <div class="piege" aria-hidden="true"><label for="site_web">Ne pas remplir</label><input type="text" id="site_web" name="site_web" tabindex="-1" autocomplete="off"></div>
+
+      <button type="submit" class="btn btn-or" style="width:100%;padding:.9rem" id="btn-envoi">Envoyer ma demande</button>
+    </form>
+
+    <aside class="encart">
+      <h3>Comment ça se passe</h3>
+      <ol>
+        <li>Nous vous envoyons le devis sous 24 h ouvrées, avec le bon à tirer pour les cachets gravés.</li>
+        <li>Vous validez le devis ou nous transmettez votre bon de commande.</li>
+        <li>Fabrication et expédition en Colissimo suivi.</li>
+        <li>La facture est déposée sur Chorus Pro. Règlement par virement sous 30 jours.</li>
+      </ol>
+      <p style="margin-bottom:1.1rem">Aucun paiement par carte n'est demandé. Pour les sceaux officiels, un justificatif de l'autorité habilitée est nécessaire (voir les <a href="/cgv.html">CGV</a>).</p>
+      <div class="fourn">
+        <strong style="color:#fff">Fiche fournisseur</strong>
+        <div>Sté Jouve — Les Scellés Jouve</div>
+        <div>SIRET 327 659 223 00033</div>
+        <div>47 rue Vivienne, 75002 Paris</div>
+        <div><a href="tel:+33677760669">06 77 76 06 69</a></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<footer>
+  <p>Sté Jouve — 47 rue Vivienne, 75002 Paris — 06 77 76 06 69 — societejouve13@gmail.com</p>
+  <p>© 2026 Les Scellés Jouve — <a href="/livraison-retours.html">Livraison et retours</a> — <a href="/guide-cachet-scelles.html">Guide du cachet</a> — <a href="/contact.html">Contact</a> — <a href="/cgv.html">CGV</a> — <a href="/mentions-legales.html">Mentions légales</a></p>
+</footer>
+
+<script src="/js/cart.js"></script>
+<script>
+const form = document.getElementById('form-adm');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const ok = document.getElementById('msg-ok'), err = document.getElementById('msg-err'), btn = document.getElementById('btn-envoi');
+  ok.style.display = 'none'; err.style.display = 'none';
+  const v = id => document.getElementById(id).value.trim();
+  const erreur = (t) => { err.textContent = t; err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+  if (!v('organisme') || !v('contact_nom') || !v('telephone') || !v('email') || !v('adresse_livraison') || !v('details')) return erreur("Merci de remplir tous les champs marqués d'une étoile.");
+  if (!/^\d{14}$/.test(v('siret').replace(/\s/g, ''))) return erreur('Le SIRET doit comporter 14 chiffres.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return erreur('Adresse e-mail invalide.');
+  const fichiers = document.getElementById('pieces').files;
+  if (fichiers.length > 3) return erreur('3 fichiers maximum.');
+  for (const f of fichiers) if (f.size > 5 * 1024 * 1024) return erreur('Chaque fichier doit faire moins de 5 Mo.');
+
+  btn.disabled = true; btn.textContent = 'Envoi en cours…';
+  try {
+    const res = await fetch('/api/commande-administrative', { method: 'POST', body: new FormData(form) });
+    const r = await res.json();
+    if (r.success) {
+      form.reset();
+      ok.textContent = 'Demande envoyée, référence ' + r.reference + '. Un accusé de réception part à votre adresse e-mail. Nous revenons vers vous sous 24 h ouvrées.';
+      ok.style.display = 'block';
+      ok.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else erreur(r.error || 'Une erreur est survenue.');
+  } catch (e2) {
+    erreur('Erreur de connexion. Vous pouvez nous joindre au 06 77 76 06 69.');
+  }
+  btn.disabled = false; btn.textContent = 'Envoyer ma demande';
+});
+</script>
+</body>
+</html>
