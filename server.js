@@ -245,7 +245,8 @@ app.post('/webhook/stripe', express.raw({ type: 'application/json' }), (req, res
     }
     res.json({ received: true });
   } catch (e) {
-    res.status(400).json({ error: e.message });
+    console.log("[SECURITY ALERT] Webhook Stripe refuse :", e.message);
+    res.status(400).json({ error: "Signature invalide" });
   }
 });
 

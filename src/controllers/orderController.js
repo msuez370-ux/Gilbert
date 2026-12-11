@@ -8,6 +8,35 @@ function generateRef() {
 
 exports.create = async (req, res) => {
   const { client, items, payment_method, payment_id, frais_port } = req.body;
+
+  // Contrôles de forme : on refuse tout ce qui n'a pas la structure attendue
+  const chaine = (v, max) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
+  if (!client || !chaine(client.nom, 150) || !chaine(client.email, 200) || !chaine(client.adresse, 500)
+      || (client.tel != null && typeof client.tel !== "string")
+      || !Array.isArray(items) || items.length === 0 || items.length > 50
+      || typeof payment_id !== "string" || !/^pi_[A-Za-z0-9]{10,}$/.test(payment_id)) {
+    return res.status(400).json({ error: "Commande invalide" });
+  }
+
+  // Le paiement doit exister chez Stripe et avoir abouti : on ne croit jamais le navigateur
+  let paiement;
+  try {
+    paiement = await require("../services/stripeService").recupererPaiement(payment_id);
+  } catch (e) {
+    await tracer({ type: "alerte_securite", message: "[SECURITY ALERT] Paiement introuvable chez Stripe", email: String(client.email).slice(0, 200), ip: adresseIp(req), reference: payment_id });
+    return res.status(400).json({ error: "Paiement introuvable" });
+  }
+  if (paiement.status !== "succeeded" || paiement.currency !== "eur") {
+    await tracer({ type: "alerte_securite", message: "[SECURITY ALERT] Paiement non abouti : " + paiement.status, email: String(client.email).slice(0, 200), ip: adresseIp(req), reference: payment_id });
+    return res.status(400).json({ error: "Paiement non abouti" });
+  }
+  // Un même paiement ne peut servir qu'à une seule commande
+  const [deja] = await db.query("SELECT id FROM orders WHERE payment_id = ? LIMIT 1", [payment_id]);
+  if (deja.length) {
+    await tracer({ type: "alerte_securite", message: "[SECURITY ALERT] Paiement déjà utilisé", email: String(client.email).slice(0, 200), ip: adresseIp(req), reference: payment_id });
+    return res.status(409).json({ error: "Commande déjà enregistrée" });
+  }
+
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
@@ -20,18 +49,30 @@ exports.create = async (req, res) => {
     for (const item of items) {
       const q = parseInt(item.quantite, 10);
       if (!Number.isInteger(q) || q < 1 || q > 999) throw new Error("Quantite invalide");
+      item.quantite = q;
       if (item.custom) {
-        const prixCachet = String(item.custom.diametre) === "25" ? 80 : 90;
+        if (typeof item.custom !== "object") throw new Error("Cachet invalide");
+        const d25 = String(item.custom.diametre) === "25";
+        item.custom.diametre = d25 ? "25" : "30";
+        const prixCachet = d25 ? 80 : 90;
         item.prix_unitaire = prixCachet;
+        item.nom_produit = "Cachet laiton personnalisé Ø " + item.custom.diametre + " mm";
         sousTotal += prixCachet * q;
       } else {
-        const [p] = await conn.query("SELECT prix FROM products WHERE id = ? AND is_active = 1", [item.product_id]);
+        // Prix ET nom repris de la base : le navigateur ne décide de rien
+        const [p] = await conn.query("SELECT prix, nom FROM products WHERE id = ? AND is_active = 1", [parseInt(item.product_id, 10)]);
         if (!p.length) throw new Error("Produit indisponible");
         item.prix_unitaire = Number(p[0].prix);
+        item.nom_produit = p[0].nom;
         sousTotal += item.prix_unitaire * q;
       }
     }
     const total = sousTotal + 15;
+    // Le montant payé chez Stripe doit correspondre exactement au panier recalculé
+    if (paiement.amount !== Math.round(total * 100)) {
+      await tracer({ type: "alerte_securite", message: "[SECURITY ALERT] Montant payé " + (paiement.amount / 100) + " ≠ panier " + total, email: String(client.email).slice(0, 200), ip: adresseIp(req), reference: payment_id });
+      throw new Error("Montant incohérent");
+    }
     const ref = generateRef();
 
     const [order] = await conn.query(
@@ -103,7 +144,8 @@ exports.create = async (req, res) => {
   } catch (e) {
     await conn.rollback();
     conn.release();
-    res.status(500).json({ error: e.message });
+    console.log('Commande refusée :', e.message);
+    res.status(500).json({ error: 'Commande non enregistrée. Contactez-nous avec la référence de votre paiement.' });
   }
 };
 
@@ -111,7 +153,7 @@ exports.getAll = async (req, res) => {
   try {
     const [rows] = await db.query('SELECT * FROM orders ORDER BY created_at DESC');
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { console.log('Erreur :', e.message); res.status(500).json({ error: 'Erreur serveur' }); }
 };
 
 exports.getOne = async (req, res) => {
@@ -120,12 +162,12 @@ exports.getOne = async (req, res) => {
     if (!order.length) return res.status(404).json({ error: 'Commande introuvable' });
     const [items] = await db.query('SELECT * FROM order_items WHERE order_id = ?', [req.params.id]);
     res.json({ ...order[0], items });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { console.log('Erreur :', e.message); res.status(500).json({ error: 'Erreur serveur' }); }
 };
 
 exports.updateStatus = async (req, res) => {
   try {
     await db.query('UPDATE orders SET statut = ? WHERE id = ?', [req.body.statut, req.params.id]);
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { console.log('Erreur :', e.message); res.status(500).json({ error: 'Erreur serveur' }); }
 };

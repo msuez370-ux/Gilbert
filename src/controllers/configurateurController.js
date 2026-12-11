@@ -9,14 +9,14 @@ exports.submitOrder = async (req, res) => {
       [order_id || null, diametre, quantite, texte_haut, texte_bas, logo_path, notes_client]
     );
     res.json({ success: true, id: result.insertId });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { console.log('Configurateur :', e.message); res.status(500).json({ error: 'Erreur serveur' }); }
 };
 
 exports.getAll = async (req, res) => {
   try {
     const [rows] = await db.query('SELECT co.*, o.reference, o.client_nom, o.client_email FROM custom_orders co LEFT JOIN orders o ON co.order_id = o.id ORDER BY co.id DESC');
     res.json(rows);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { console.log('Configurateur :', e.message); res.status(500).json({ error: 'Erreur serveur' }); }
 };
 
 exports.updateBat = async (req, res) => {
@@ -45,5 +45,5 @@ exports.updateBat = async (req, res) => {
     }
 
     res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { console.log('Configurateur :', e.message); res.status(500).json({ error: 'Erreur serveur' }); }
 };

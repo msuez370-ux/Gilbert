@@ -11,3 +11,8 @@ exports.createPaymentIntent = async (amount, metadata = {}) => {
 exports.constructWebhookEvent = (payload, sig) => {
   return stripe.webhooks.constructEvent(payload, sig, process.env.STRIPE_WEBHOOK_SECRET);
 };
+
+// Relit un paiement chez Stripe : seule source fiable pour savoir s'il a vraiment abouti
+exports.recupererPaiement = async (id) => {
+  return await stripe.paymentIntents.retrieve(id);
+};

@@ -8,6 +8,9 @@ const transporter = nodemailer.createTransport({
   connectionTimeout: 15000
 });
 
+// Neutralise le HTML dans tout texte saisi par un visiteur avant de le mettre dans un e-mail
+const h = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 const EXPEDITEUR = process.env.MAIL_FROM || "Les Scelles Jouve <contact@stejouve.fr>";
 
 // Envoie via Resend si une cle API est presente, sinon via SMTP.
@@ -48,13 +51,13 @@ async function envoyer({ to, subject, html, replyTo, pieceJointe, piecesJointes 
 
 exports.sendOrderConfirmation = async ({ reference, email, nom, items, total, facturePdf, factureNumero }) => {
   const lignes = items.map(i =>
-    `<tr><td>${i.nom_produit}</td><td>${i.quantite}</td><td>${(i.prix_unitaire * i.quantite).toFixed(2)} €</td></tr>`
+    `<tr><td>${h(i.nom_produit)}</td><td>${i.quantite}</td><td>${(i.prix_unitaire * i.quantite).toFixed(2)} €</td></tr>`
   ).join('');
   await envoyer({
     pieceJointe: facturePdf ? { nom: (factureNumero || "facture") + ".pdf", buffer: facturePdf } : undefined,
     to: email,
     subject: 'Confirmation commande ' + reference,
-    html: '<h2>Merci ' + nom + ' !</h2><p>Votre commande <strong>' + reference + '</strong> a bien été reçue.</p><table border="1" cellpadding="6"><tr><th>Produit</th><th>Qté</th><th>Total</th></tr>' + lignes + '</table><p><strong>Total : ' + total.toFixed(2) + ' €</strong></p>'
+    html: '<h2>Merci ' + h(nom) + ' !</h2><p>Votre commande <strong>' + reference + '</strong> a bien été reçue.</p><table border="1" cellpadding="6"><tr><th>Produit</th><th>Qté</th><th>Total</th></tr>' + lignes + '</table><p><strong>Total : ' + total.toFixed(2) + ' €</strong></p>'
   });
 };
 
@@ -62,7 +65,7 @@ exports.sendBatNotification = async ({ email, nom, reference }) => {
   await envoyer({
     to: email,
     subject: 'Bon à Tirer disponible — Commande ' + reference,
-    html: '<h2>Votre BAT est prêt, ' + nom + '</h2><p>Votre Bon à Tirer pour la commande <strong>' + reference + '</strong> est disponible. Merci de le valider pour lancer la fabrication.</p>'
+    html: '<h2>Votre BAT est prêt, ' + h(nom) + '</h2><p>Votre Bon à Tirer pour la commande <strong>' + reference + '</strong> est disponible. Merci de le valider pour lancer la fabrication.</p>'
   });
 };
 
@@ -72,11 +75,11 @@ exports.sendNouvelleCommandeCachet = async ({ reference, client_nom, client_emai
 
   const lignes = cachets.map(c =>
     '<li style="margin-bottom:10px">' +
-    '<strong>Cachet &Oslash; ' + c.diametre + ' mm</strong> &mdash; quantit&eacute; : ' + c.quantite + '<br>' +
-    'Ligne du haut : ' + (c.texte_haut || '&mdash;') + '<br>' +
-    'Ligne du bas : ' + (c.texte_bas || '&mdash;') + '<br>' +
+    '<strong>Cachet &Oslash; ' + h(c.diametre) + ' mm</strong> &mdash; quantit&eacute; : ' + h(c.quantite) + '<br>' +
+    'Ligne du haut : ' + (h(c.texte_haut) || '&mdash;') + '<br>' +
+    'Ligne du bas : ' + (h(c.texte_bas) || '&mdash;') + '<br>' +
     'Logo : ' + (c.logo_path ? 'fourni par le client' : 'aucun') +
-    (c.notes_client ? '<br>Notes : ' + c.notes_client : '') +
+    (c.notes_client ? '<br>Notes : ' + h(c.notes_client) : '') +
     '</li>'
   ).join('');
 
@@ -86,7 +89,7 @@ exports.sendNouvelleCommandeCachet = async ({ reference, client_nom, client_emai
     html:
       '<h2>Nouvelle commande de cachet personnalis&eacute;</h2>' +
       '<p><strong>R&eacute;f&eacute;rence :</strong> ' + reference + '</p>' +
-      '<p><strong>Client :</strong> ' + client_nom + ' (' + client_email + ')</p>' +
+      '<p><strong>Client :</strong> ' + h(client_nom) + ' (' + h(client_email) + ')</p>' +
       '<h3>Cachet(s) &agrave; graver</h3>' +
       '<ul>' + lignes + '</ul>' +
       '<p>Connectez-vous &agrave; votre espace de gestion pour consulter le logo et pr&eacute;parer le BAT.</p>' +
@@ -98,7 +101,7 @@ exports.sendNouvelleCommandeCachet = async ({ reference, client_nom, client_emai
 exports.sendNouvelleCommande = async ({ reference, client_nom, client_email, items, total }) => {
   const destinataire = process.env.CONTACT_EMAIL || "contact@stejouve.fr";
   const lignes = (items || []).map(i =>
-    "<li>" + (i.nom || i.name || "Article") + " &times; " + (i.quantite || i.qty || 1) + "</li>"
+    "<li>" + h(i.nom_produit || i.nom || i.name || "Article") + " &times; " + h(i.quantite || i.qty || 1) + "</li>"
   ).join("");
   await envoyer({
     to: destinataire,
@@ -106,7 +109,7 @@ exports.sendNouvelleCommande = async ({ reference, client_nom, client_email, ite
     html:
       "<h2>Nouvelle commande</h2>" +
       "<p><strong>R&eacute;f&eacute;rence :</strong> " + reference + "</p>" +
-      "<p><strong>Client :</strong> " + client_nom + " (" + client_email + ")</p>" +
+      "<p><strong>Client :</strong> " + h(client_nom) + " (" + h(client_email) + ")</p>" +
       "<p><strong>Montant :</strong> " + Number(total).toFixed(2) + " &euro;</p>" +
       "<ul>" + lignes + "</ul>" +
       "<p>D&eacute;tail, facture et bon de livraison dans votre espace de gestion.</p>"
@@ -119,15 +122,15 @@ exports.envoyerContact = async ({ nom, email, telephone, organisme, sujet, messa
   await envoyer({
     to: destinataire,
     replyTo: email,
-    subject: 'Nouveau message du site — ' + (sujet || 'Contact'),
+    subject: 'Nouveau message du site — ' + String(sujet || 'Contact').replace(/[\r\n]/g, ' ').slice(0, 100),
     html:
       '<h2>Nouveau message depuis le site</h2>' +
-      '<p><strong>Nom :</strong> ' + nom + '</p>' +
-      '<p><strong>Email :</strong> ' + email + '</p>' +
-      '<p><strong>Telephone :</strong> ' + (telephone || 'non renseigne') + '</p>' +
-      '<p><strong>Organisme :</strong> ' + (organisme || 'non renseigne') + '</p>' +
-      '<p><strong>Sujet :</strong> ' + (sujet || 'non renseigne') + '</p>' +
-      '<hr><p><strong>Message :</strong></p><p>' + String(message).replace(/\n/g, '<br>') + '</p>'
+      '<p><strong>Nom :</strong> ' + h(nom) + '</p>' +
+      '<p><strong>Email :</strong> ' + h(email) + '</p>' +
+      '<p><strong>Telephone :</strong> ' + (h(telephone) || 'non renseigne') + '</p>' +
+      '<p><strong>Organisme :</strong> ' + (h(organisme) || 'non renseigne') + '</p>' +
+      '<p><strong>Sujet :</strong> ' + (h(sujet) || 'non renseigne') + '</p>' +
+      '<hr><p><strong>Message :</strong></p><p>' + h(message).replace(/\n/g, '<br>') + '</p>'
   });
 };
 
