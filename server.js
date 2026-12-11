@@ -251,7 +251,8 @@ app.post('/webhook/stripe', express.raw({ type: 'application/json' }), (req, res
 
 // SPA fallback — toutes les routes vers index.html
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  // Adresse inconnue : on affiche l'accueil, mais avec le code 404 pour que Google ne l'indexe pas en double
+  res.status(404).sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Démarrage
