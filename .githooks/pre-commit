@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Avant chaque commit : secrets, puis code, puis dépendances (du plus rapide au plus lent)
+set -euo pipefail
+bash scripts/security/3-secrets.sh
+bash scripts/security/2-sast.sh
+bash scripts/security/1-audit-deps.sh

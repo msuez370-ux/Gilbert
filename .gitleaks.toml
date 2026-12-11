@@ -1,0 +1,7 @@
+# Règles par défaut de Gitleaks ; seules exceptions : fichiers d'exemple sans vraies valeurs
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fichiers sans secret réel"
+paths = ['''\.env\.example$''', '''package-lock\.json$''']

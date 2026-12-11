@@ -26,6 +26,9 @@
     "stripe": "^14.10.0"
   },
   "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-plugin-security": "3.0.1",
+    "globals": "15.15.0",
     "nodemon": "^3.0.2"
   }
 }
