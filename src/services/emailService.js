@@ -68,7 +68,7 @@ exports.sendBatNotification = async ({ email, nom, reference }) => {
 
 // Alerte Gilbert qu'une commande de cachet personnalise est arrivee
 exports.sendNouvelleCommandeCachet = async ({ reference, client_nom, client_email, cachets }) => {
-  const destinataire = process.env.CONTACT_EMAIL || 'societejouve13@gmail.com';
+  const destinataire = process.env.CONTACT_EMAIL || 'contact@stejouve.fr';
 
   const lignes = cachets.map(c =>
     '<li style="margin-bottom:10px">' +
@@ -96,7 +96,7 @@ exports.sendNouvelleCommandeCachet = async ({ reference, client_nom, client_emai
 
 // Alerte Gilbert pour toute nouvelle commande
 exports.sendNouvelleCommande = async ({ reference, client_nom, client_email, items, total }) => {
-  const destinataire = process.env.CONTACT_EMAIL || "societejouve13@gmail.com";
+  const destinataire = process.env.CONTACT_EMAIL || "contact@stejouve.fr";
   const lignes = (items || []).map(i =>
     "<li>" + (i.nom || i.name || "Article") + " &times; " + (i.quantite || i.qty || 1) + "</li>"
   ).join("");
