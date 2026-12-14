@@ -40,6 +40,27 @@
 </head>
 <body>
 
+<style>
+  .bandeau-chorus { display: flex; align-items: stretch; background: var(--or); color: var(--bleu); font-size: .88rem; overflow: hidden; }
+  .bandeau-chorus .defile { flex: 1; overflow: hidden; display: flex; text-decoration: none; color: inherit; }
+  .bandeau-chorus .piste { display: flex; flex-shrink: 0; white-space: nowrap; animation: defilement 38s linear infinite; }
+  .bandeau-chorus .piste span { padding: .6rem 0 .6rem 1.4rem; }
+  .bandeau-chorus .sep { opacity: .55; }
+  .bandeau-chorus:hover .piste, .bandeau-chorus:focus-within .piste { animation-play-state: paused; }
+  .bandeau-chorus .cta { flex-shrink: 0; display: flex; align-items: center; gap: .4rem; background: var(--bleu); color: var(--or); font-weight: 700; padding: 0 1.3rem; text-decoration: none; white-space: nowrap; }
+  .bandeau-chorus .cta:hover { color: #fff; }
+  @keyframes defilement { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+  @media (max-width: 640px) { .bandeau-chorus { font-size: .8rem; } .bandeau-chorus .cta { padding: 0 .8rem; } .bandeau-chorus .cta .long { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .bandeau-chorus .piste { animation: none; } .bandeau-chorus .piste[aria-hidden] { display: none; } }
+</style>
+<div class="bandeau-chorus" role="region" aria-label="Commande administrative">
+  <a class="defile" href="/commande-administrative.html">
+    <div class="piste"><span><strong>Mandats administratifs acceptés via Chorus Pro</strong></span><span class="sep">◆</span><span>Mairies, administrations, études : commandez sans carte bancaire</span><span class="sep">◆</span><span>Devis ou bon de commande, facture déposée sur <strong>Chorus Pro</strong></span><span class="sep">◆</span><span>Règlement par virement sous 30 jours</span><span class="sep">◆</span><span>Devis et bon à tirer sous 24 h ouvrées</span><span class="sep">◆</span></div>
+    <div class="piste" aria-hidden="true"><span><strong>Mandats administratifs acceptés via Chorus Pro</strong></span><span class="sep">◆</span><span>Mairies, administrations, études : commandez sans carte bancaire</span><span class="sep">◆</span><span>Devis ou bon de commande, facture déposée sur <strong>Chorus Pro</strong></span><span class="sep">◆</span><span>Règlement par virement sous 30 jours</span><span class="sep">◆</span><span>Devis et bon à tirer sous 24 h ouvrées</span><span class="sep">◆</span></div>
+  </a>
+  <a class="cta" href="/commande-administrative.html"><span class="long">Commander par mandat administratif</span><span>→</span></a>
+</div>
+
 <nav>
   <a href="/" class="logo"><img src="/img/logo-jouve.svg" alt="Les Scellés Jouve" style="height:44px;width:auto"></a>
   <ul>
